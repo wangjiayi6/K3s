@@ -1,0 +1,7 @@
+# Local credentials and generated cluster evidence
+infra/config/cluster.env
+evidence/
+*.kubeconfig
+kubeconfig*
+**/node-token
+~$*

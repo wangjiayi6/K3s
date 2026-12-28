@@ -1,0 +1,11 @@
+# Copy to /etc/rancher/k3s/config.yaml on the server after replacing placeholders.
+# Keep the real token in a root-readable file or inject it during installation.
+write-kubeconfig-mode: "0640"
+node-name: "server-1"
+node-label:
+  - "lab.example.com/role=server"
+secrets-encryption: true
+# tls-san is required when clients reach the API through a stable DNS name.
+# tls-san:
+#   - "k3s-lab.example.org"
+# flannel-iface: "eth0"

@@ -1,0 +1,20 @@
+# Documentation-only inventory. Keep real addresses in the local, ignored file.
+cluster:
+  version: v1.36.8+k3s1
+  api_port: 6443
+  namespace: lab-system
+  worker_selector: lab.example.com/role=worker
+  topology_key: topology.example.com/rack
+nodes:
+  - name: server-1
+    ip: 10.0.0.10
+    role: server
+    rack: control
+  - name: worker-1
+    ip: 10.0.0.11
+    role: worker
+    rack: rack-a
+  - name: worker-2
+    ip: 10.0.0.12
+    role: worker
+    rack: rack-b
