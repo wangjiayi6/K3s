@@ -1,5 +1,6 @@
 # Local credentials and generated cluster evidence
 infra/config/cluster.env
+infra/config/hosts.local.md
 evidence/
 *.kubeconfig
 kubeconfig*

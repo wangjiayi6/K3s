@@ -15,15 +15,16 @@ kubectl_command get pods --all-namespaces -o wide > "${out}/pods-wide.txt"
 kubectl_command get services --all-namespaces -o wide > "${out}/services.txt"
 kubectl_command get endpointslices --all-namespaces -o wide > "${out}/endpoints.txt"
 kubectl_command get events --all-namespaces --sort-by=.lastTimestamp > "${out}/events.txt"
-kubectl_command cluster-info dump --all-namespaces --output-directory="${out}/cluster-info" >/dev/null 2>&1 || true
-kubectl_command version > "${out}/versions.txt" 2>&1 || true
+kubectl_command cluster-info > "${out}/cluster-info.txt"
+kubectl_command version > "${out}/versions.txt"
 
 if kubectl_command get pod worker-smoke-client -n lab-system >/dev/null 2>&1; then
   kubectl_command get pods -n lab-system -o wide > "${out}/smoke-pods.txt"
   kubectl_command get svc,endpointslice -n lab-system -o wide > "${out}/smoke-services.txt"
-  kubectl_command exec -n lab-system worker-smoke-client -- \
-    /bin/sh -c 'for i in 1 2 3 4 5; do wget -qO- http://worker-smoke.lab-system.svc.cluster.local/; done' \
-    > "${out}/cross-node-smoke.txt"
+  check_cross_node > "${out}/cross-node-smoke.txt"
+else
+  echo "Missing worker-smoke-client. Run deploy-smoke.sh before collecting evidence." >&2
+  exit 1
 fi
 
 cat > "${out}/README.txt" <<EOF

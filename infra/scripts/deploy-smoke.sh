@@ -29,5 +29,4 @@ kubectl_command get pods -n lab-system -l app=worker-smoke -o wide
 echo 'Service endpoints:'
 kubectl_command get endpointslice -n lab-system -l kubernetes.io/service-name=worker-smoke -o wide
 echo 'Cross-node service responses:'
-kubectl_command exec -n lab-system worker-smoke-client -- \
-  /bin/sh -c 'for i in 1 2 3 4 5; do wget -qO- http://worker-smoke.lab-system.svc.cluster.local/; done'
+check_cross_node

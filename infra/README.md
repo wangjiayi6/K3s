@@ -1,5 +1,7 @@
 # K3s 多机集群部署与验收（成员 A）
 
+PR #1 合并后，正式部署请按 [三机部署与 B 的只读接入](../docs/shared-cluster.md) 操作。下文是基础环境说明。首次安装脚本会重写配置并设置主机名，已有集群请跳过安装步骤。
+
 这部分交付用于搭建一套一台 server、两台 worker 的 K3s 实验集群，并向成员 B、C 提供可复现的连接参数、节点标签、跨节点网络验收和原始证据。脚本只在 Linux 节点上执行，当前工作区不保存 kubeconfig、K3s token 或真实 IP。
 
 ## 1. 目标拓扑
@@ -115,7 +117,7 @@ sudo -E env CLUSTER_ENV=/tmp/cluster.env bash infra/scripts/collect-evidence.sh
 - `services.txt` 和 `endpoints.txt`
 - `events.txt`，按时间排序的事件
 - `cross-node-smoke.txt`，从客户端访问 Service 的响应，响应体包含 Pod 名和节点名
-- `cluster-info/` 和 `versions.txt`
+- `cluster-info.txt` 和 `versions.txt`
 
 证据目录可能包含环境中的内部地址。提交前先脱敏，并确认没有 kubeconfig、token、私钥或云平台凭据。
 

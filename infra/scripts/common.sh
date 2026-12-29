@@ -42,3 +42,28 @@ kubectl_command() {
 timestamp_utc() {
   date -u +%Y%m%dT%H%M%SZ
 }
+
+# A local Service response alone does not prove that VXLAN works.
+check_cross_node() {
+  local source remote_pod response attempt
+  source=$(kubectl_command -n lab-system get pod worker-smoke-client -o jsonpath='{.spec.nodeName}') || return 1
+  [[ "$source" == "${WORKER_1_NAME:?}" && "$source" != "${WORKER_2_NAME:?}" ]] || {
+    echo "Unexpected client node: $source" >&2
+    return 1
+  }
+  remote_pod=$(kubectl_command -n lab-system get pods -l app=worker-smoke \
+    --field-selector "spec.nodeName=$WORKER_2_NAME,status.phase=Running" \
+    -o jsonpath='{.items[0].metadata.name}') || return 1
+  [[ -n "$remote_pod" ]] || return 1
+  echo "client=$source target=$remote_pod@$WORKER_2_NAME"
+  for ((attempt=1; attempt<=20; attempt++)); do
+    if response=$(kubectl_command -n lab-system exec worker-smoke-client -- \
+      wget -T 3 -qO- http://worker-smoke.lab-system.svc.cluster.local/); then
+      echo "attempt=$attempt $response"
+      if [[ "$response" == "pod=$remote_pod node=$WORKER_2_NAME" ]]; then return 0; fi
+    fi
+    sleep 1
+  done
+  echo "No verified cross-node Service response" >&2
+  return 1
+}

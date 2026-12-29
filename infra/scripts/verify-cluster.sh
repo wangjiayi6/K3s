@@ -12,14 +12,22 @@ kubectl_command wait --for=condition=Ready node --all --timeout=180s
 kubectl_command get nodes -o wide
 kubectl_command get nodes --show-labels
 
-for node in "${WORKER_1_NAME}" "${WORKER_2_NAME}"; do
-  kubectl_command get node "${node}" \
-    -o jsonpath="{.metadata.labels['lab.example.com/role']}{' '}{.metadata.labels['topology.example.com/rack']}{'\\n'}" \
-    | grep -Eq '^worker rack-[^[:space:]]+$' || {
-      echo "worker ${node} is missing the required role or topology label" >&2
-      exit 1
-    }
-done
+check_node() {
+  local name=$1 selector=$2 matched actual
+  matched=$(kubectl_command get nodes -l "$selector" -o name)
+  [[ "$matched" == "node/$name" ]] || {
+    echo "Expected only $name for $selector, found: $matched" >&2
+    exit 1
+  }
+  actual=$(kubectl_command get node "$name" -o jsonpath='{.status.nodeInfo.kubeletVersion}')
+  [[ "$actual" == "${K3S_VERSION:?}" ]] || {
+    echo "$name: kubelet $actual, expected $K3S_VERSION" >&2
+    exit 1
+  }
+}
+check_node "${SERVER_NAME:?}" lab.example.com/role=server
+check_node "$WORKER_1_NAME" "${WORKER_ROLE_LABEL:?},${TOPOLOGY_KEY:?}=${WORKER_1_RACK:?}"
+check_node "$WORKER_2_NAME" "$WORKER_ROLE_LABEL,$TOPOLOGY_KEY=${WORKER_2_RACK:?}"
 
 server_count="$(kubectl_command get nodes -l lab.example.com/role=server --no-headers | wc -l | tr -d ' ')"
 worker_count="$(kubectl_command get nodes -l lab.example.com/role=worker --no-headers | wc -l | tr -d ' ')"

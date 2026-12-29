@@ -71,6 +71,9 @@ metadata:
   labels:
     app: worker-smoke-client
 spec:
+  nodeSelector:
+    lab.example.com/role: worker
+    topology.example.com/rack: rack-a
   containers:
     - name: client
       image: busybox:1.36.1
