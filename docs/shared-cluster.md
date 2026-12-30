@@ -2,6 +2,14 @@
 
 本流程基于 PR #1 的 TAS 配置，适用于三台独立的 Linux 实验机、systemd 和默认 Flannel VXLAN。实机验收通过后由 A 单独发放接入信息。B 在本机的结果只用于设计联测。
 
+## 当前实验组使用 Tailscale
+
+控制节点已安装并完成组网。B、C 直接使用[异地接入指南](worker-join.md)，跳过下方第 1 至 3 节的普通安装流程。两种入群脚本只执行一种。
+
+如需在新环境复现，A 完成第 2 节、登录 Tailscale 并应用 `infra/manifests/tas-reader.yaml` 后，在首台 worker 加入前运行 `sudo bash infra/scripts/connect-exp3-server.sh`。脚本首次写入网络配置时会重启 K3s，随后核对节点 IP、API、命名空间和 PodGroup。联测时保持控制节点和 WSL 会话在线。
+
+等各自的加入脚本提示输入令牌时，A 在控制节点分别执行 `sudo k3s token create --ttl 30m`，逐人私发。两台 worker 启动后，A 在本机按第 1 节准备 `/root/exp3.env`，填写三台节点的组网地址。使用本次离线镜像包时将 `SMOKE_IMAGE` 设为 `docker.io/rancher/mirrored-library-busybox:1.38.0`，再从第 4 节开始验收。
+
 ## 1. A 先确认三台主机
 
 在本地 `infra/config/hosts.local.md` 登记 SSH 地址、端口、内网 IP 和资源。该表已忽略。建议最稳定的一台做 server，两个 worker 尽量各有 4 vCPU。B 的每个 Pod 请求 1000m CPU 和 32Mi 内存，同域成功场景至少有一台 worker 的可分配量扣除已申请资源后仍有 2000m 和 64Mi。只有两核的机器要特别核对余量。
